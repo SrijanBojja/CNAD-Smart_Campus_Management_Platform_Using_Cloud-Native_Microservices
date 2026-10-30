@@ -1,4 +1,4 @@
-stages:
+﻿stages:
   - validate
   - build
   - test
@@ -22,26 +22,29 @@ validate_backend:
   stage: validate
   script:
     - |
-      for pom in Project/ Project/backend/*/pom.xml; do
+      set -eu
+      for pom in Project/backend/*/pom.xml; do
         echo "Validating $pom"
-        mvn $MAVEN_CLI_OPTS -f "$pom" validate || exit 1
+        mvn $MAVEN_CLI_OPTS -f "$pom" validate
       done
 
 build_backend:
   stage: build
   script:
     - |
-      for pom in  Project/backend/*/pom.xml; do
+      set -eu
+      for pom in Project/backend/*/pom.xml; do
         echo "Building $pom"
-        mvn $MAVEN_CLI_OPTS -f "$pom" -DskipTests package || exit 1
+        mvn $MAVEN_CLI_OPTS -f "$pom" -DskipTests package
       done
 
 test_backend:
   stage: test
   script:
     - |
-      for pom in  Project/backend/*/pom.xml; do
+      set -eu
+      for pom in Project/backend/*/pom.xml; do
         echo "Testing $pom"
-        mvn $MAVEN_CLI_OPTS -f "$pom" test || exit 1
+        mvn $MAVEN_CLI_OPTS -f "$pom" test
       done
   allow_failure: false
