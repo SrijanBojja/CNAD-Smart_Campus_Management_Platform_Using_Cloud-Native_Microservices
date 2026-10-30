@@ -45,4 +45,3 @@ test_backend:
         mvn $MAVEN_CLI_OPTS -f "$pom" test || exit 1
       done
   allow_failure: false
-```
