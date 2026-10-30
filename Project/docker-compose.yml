@@ -359,12 +359,63 @@ services:
     networks:
       - smartcampus-network
 
+  # ============================================================
+  # Prometheus Time-Series Metrics Collector
+  # Port: 9090
+  # Scrapes Actuator Prometheus endpoints across all services
+  # ============================================================
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: smartcampus-prometheus
+    restart: unless-stopped
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=7d'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - smartcampus-network
+
+  # ============================================================
+  # Grafana Observability & Metrics Dashboard
+  # Port: 3000
+  # Auto-provisions Prometheus datasource & microservice dashboards
+  # ============================================================
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: smartcampus-grafana
+    restart: unless-stopped
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./docker/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./docker/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    networks:
+      - smartcampus-network
+
 # ============================================================
 # Persistent Storage Volumes
 # ============================================================
 volumes:
   mysql_data:
     name: smartcampus_mysql_data
+  prometheus_data:
+    name: smartcampus_prometheus_data
+  grafana_data:
+    name: smartcampus_grafana_data
 
 # ============================================================
 # Private Overlay Bridge Network
