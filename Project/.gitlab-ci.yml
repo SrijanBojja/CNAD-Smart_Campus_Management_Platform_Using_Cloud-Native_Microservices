@@ -1,0 +1,48 @@
+stages:
+  - validate
+  - build
+  - test
+
+default:
+  image: maven:3.9.9-eclipse-temurin-21
+  before_script:
+    - java -version
+    - mvn -version
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode --no-transfer-progress"
+
+cache:
+  key: maven-dependencies
+  paths:
+    - .m2/repository/
+
+validate_backend:
+  stage: validate
+  script:
+    - |
+      for pom in backend/*/pom.xml; do
+        echo "Validating $pom"
+        mvn $MAVEN_CLI_OPTS -f "$pom" validate || exit 1
+      done
+
+build_backend:
+  stage: build
+  script:
+    - |
+      for pom in backend/*/pom.xml; do
+        echo "Building $pom"
+        mvn $MAVEN_CLI_OPTS -f "$pom" -DskipTests package || exit 1
+      done
+
+test_backend:
+  stage: test
+  script:
+    - |
+      for pom in backend/*/pom.xml; do
+        echo "Testing $pom"
+        mvn $MAVEN_CLI_OPTS -f "$pom" test || exit 1
+      done
+  allow_failure: false
+```
