@@ -1,0 +1,98 @@
+# ============================================================
+# Smart Campus Management Platform — Prometheus Configuration
+# Scrapes Spring Boot Actuator Prometheus metrics from all services
+# ============================================================
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+
+scrape_configs:
+  # Prometheus Self-Monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          application: 'prometheus'
+
+  # API Gateway
+  - job_name: 'api-gateway'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['api-gateway:8080']
+        labels:
+          application: 'api-gateway'
+          environment: 'production'
+
+  # Auth Service
+  - job_name: 'auth-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['auth-service:8081']
+        labels:
+          application: 'auth-service'
+          environment: 'production'
+
+  # Student Service
+  - job_name: 'student-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['student-service:8082']
+        labels:
+          application: 'student-service'
+          environment: 'production'
+
+  # Academic Service
+  - job_name: 'academic-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['academic-service:8083']
+        labels:
+          application: 'academic-service'
+          environment: 'production'
+
+  # Attendance Service
+  - job_name: 'attendance-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['attendance-service:8084']
+        labels:
+          application: 'attendance-service'
+          environment: 'production'
+
+  # Event Service
+  - job_name: 'event-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['event-service:8085']
+        labels:
+          application: 'event-service'
+          environment: 'production'
+
+  # Facility Service
+  - job_name: 'facility-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['facility-service:8086']
+        labels:
+          application: 'facility-service'
+          environment: 'production'
+
+  # Notification Service
+  - job_name: 'notification-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['notification-service:8087']
+        labels:
+          application: 'notification-service'
+          environment: 'production'
+
