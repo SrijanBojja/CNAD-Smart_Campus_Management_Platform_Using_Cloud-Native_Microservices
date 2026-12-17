@@ -9,17 +9,17 @@ services:
     container_name: smartcampus-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-smartcampus_root}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-smart_campus_auth}
       MYSQL_USER: ${MYSQL_USER:-smartcampus_user}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-smartcampus_pass}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set}
     ports:
       - "${MYSQL_HOST_PORT:-3307}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD:-smartcampus_root} || exit 1"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD} || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -43,13 +43,14 @@ services:
       DB_PORT: ${DB_PORT:-3306}
       DB_NAME: smart_campus_auth
       DB_USERNAME: ${MYSQL_USER:-smartcampus_user}
-      DB_PASSWORD: ${MYSQL_PASSWORD:-smartcampus_pass}
-      JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
       INITIAL_ADMIN_USERNAME: ${INITIAL_ADMIN_USERNAME:-admin}
-      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-CampusAdmin@123}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:?INITIAL_ADMIN_PASSWORD must be set}
       INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-admin@smartcampus.com}
+      INITIAL_FACULTY_PASSWORD: ${INITIAL_FACULTY_PASSWORD:-}
     ports:
       - "8081:8081"
     depends_on:
@@ -80,8 +81,8 @@ services:
       DB_PORT: ${DB_PORT:-3306}
       DB_NAME: smart_campus_student
       DB_USERNAME: ${MYSQL_USER:-smartcampus_user}
-      DB_PASSWORD: ${MYSQL_PASSWORD:-smartcampus_pass}
-      JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8081}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
@@ -117,8 +118,8 @@ services:
       DB_PORT: ${DB_PORT:-3306}
       DB_NAME: smart_campus_academic
       DB_USERNAME: ${MYSQL_USER:-smartcampus_user}
-      DB_PASSWORD: ${MYSQL_PASSWORD:-smartcampus_pass}
-      JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8081}
       STUDENT_SERVICE_URL: ${STUDENT_SERVICE_URL:-http://student-service:8082}
@@ -157,8 +158,8 @@ services:
       DB_PORT: ${DB_PORT:-3306}
       DB_NAME: smart_campus_attendance
       DB_USERNAME: ${MYSQL_USER:-smartcampus_user}
-      DB_PASSWORD: ${MYSQL_PASSWORD:-smartcampus_pass}
-      JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8081}
       STUDENT_SERVICE_URL: ${STUDENT_SERVICE_URL:-http://student-service:8082}
@@ -200,8 +201,8 @@ services:
       DB_PORT: ${DB_PORT:-3306}
       DB_NAME: smart_campus_event
       DB_USERNAME: ${MYSQL_USER:-smartcampus_user}
-      DB_PASSWORD: ${MYSQL_PASSWORD:-smartcampus_pass}
-      JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8081}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
@@ -237,8 +238,8 @@ services:
       DB_PORT: ${DB_PORT:-3306}
       DB_NAME: smart_campus_facility
       DB_USERNAME: ${MYSQL_USER:-smartcampus_user}
-      DB_PASSWORD: ${MYSQL_PASSWORD:-smartcampus_pass}
-      JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8081}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
@@ -274,8 +275,8 @@ services:
       DB_PORT: ${DB_PORT:-3306}
       DB_NAME: smart_campus_notification
       DB_USERNAME: ${MYSQL_USER:-smartcampus_user}
-      DB_PASSWORD: ${MYSQL_PASSWORD:-smartcampus_pass}
-      JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8081}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
@@ -394,7 +395,7 @@ services:
       - "${GRAFANA_PORT:-3000}:3000"
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD must be set}
       GF_USERS_ALLOW_SIGN_UP: "false"
     volumes:
       - grafana_data:/var/lib/grafana

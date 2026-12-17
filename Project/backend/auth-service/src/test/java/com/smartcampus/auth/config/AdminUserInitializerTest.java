@@ -24,6 +24,9 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class AdminUserInitializerTest {
 
+    private static final String TEST_ADMIN_PASSWORD = "test-only-admin-password";
+    private static final String TEST_FACULTY_PASSWORD = "test-only-faculty-password";
+
     @Mock
     private UserRepository userRepository;
 
@@ -50,7 +53,7 @@ class AdminUserInitializerTest {
         when(roleRepository.findByName("ADMIN")).thenReturn(Optional.of(adminRole));
         when(roleRepository.findByName("FACULTY")).thenReturn(Optional.of(facultyRole));
         when(userRepository.existsByUsername("faculty")).thenReturn(true);
-        when(passwordEncoder.encode("CampusAdmin@123")).thenReturn("$2a$10$hashedPassword");
+        when(passwordEncoder.encode(TEST_ADMIN_PASSWORD)).thenReturn("$2a$10$hashedPassword");
 
         AdminUserInitializer initializer = new AdminUserInitializer(
                 userRepository,
@@ -58,10 +61,11 @@ class AdminUserInitializerTest {
                 passwordEncoder,
                 true,
                 "admin",
-                "CampusAdmin@123",
+                TEST_ADMIN_PASSWORD,
                 "admin@smartcampus.com",
                 "Campus",
-                "Admin"
+                "Admin",
+                TEST_FACULTY_PASSWORD
         );
 
         initializer.run();
@@ -90,10 +94,11 @@ class AdminUserInitializerTest {
                 passwordEncoder,
                 true,
                 "admin",
-                "CampusAdmin@123",
+                TEST_ADMIN_PASSWORD,
                 "admin@smartcampus.com",
                 "Campus",
-                "Admin"
+                "Admin",
+                ""
         );
 
         initializer.run();
@@ -114,10 +119,11 @@ class AdminUserInitializerTest {
                 passwordEncoder,
                 true,
                 "admin",
-                "CampusAdmin@123",
+                TEST_ADMIN_PASSWORD,
                 "admin@smartcampus.com",
                 "Campus",
-                "Admin"
+                "Admin",
+                ""
         );
 
         initializer.run();
@@ -138,7 +144,8 @@ class AdminUserInitializerTest {
                 "   ",
                 "admin@smartcampus.com",
                 "Campus",
-                "Admin"
+                "Admin",
+                ""
         );
 
         initializer.run();
@@ -156,10 +163,11 @@ class AdminUserInitializerTest {
                 passwordEncoder,
                 false,
                 "admin",
-                "CampusAdmin@123",
+                TEST_ADMIN_PASSWORD,
                 "admin@smartcampus.com",
                 "Campus",
-                "Admin"
+                "Admin",
+                TEST_FACULTY_PASSWORD
         );
 
         initializer.run();
@@ -177,7 +185,7 @@ class AdminUserInitializerTest {
         when(roleRepository.save(any(Role.class))).thenReturn(adminRole);
         when(roleRepository.findByName("FACULTY")).thenReturn(Optional.of(facultyRole));
         when(userRepository.existsByUsername("faculty")).thenReturn(true);
-        when(passwordEncoder.encode("CampusAdmin@123")).thenReturn("$2a$10$hashedPassword");
+        when(passwordEncoder.encode(TEST_ADMIN_PASSWORD)).thenReturn("$2a$10$hashedPassword");
 
         AdminUserInitializer initializer = new AdminUserInitializer(
                 userRepository,
@@ -185,10 +193,11 @@ class AdminUserInitializerTest {
                 passwordEncoder,
                 true,
                 "admin",
-                "CampusAdmin@123",
+                TEST_ADMIN_PASSWORD,
                 "admin@smartcampus.com",
                 "Campus",
-                "Admin"
+                "Admin",
+                TEST_FACULTY_PASSWORD
         );
 
         initializer.run();
@@ -205,8 +214,8 @@ class AdminUserInitializerTest {
         when(roleRepository.findByName("ADMIN")).thenReturn(Optional.of(adminRole));
         when(roleRepository.findByName("FACULTY")).thenReturn(Optional.of(facultyRole));
         when(userRepository.existsByUsername("faculty")).thenReturn(false);
-        when(passwordEncoder.encode("CampusAdmin@123")).thenReturn("$2a$10$hashedAdminPass");
-        when(passwordEncoder.encode("CampusFaculty@123")).thenReturn("$2a$10$hashedFacultyPass");
+        when(passwordEncoder.encode(TEST_ADMIN_PASSWORD)).thenReturn("$2a$10$hashedAdminPass");
+        when(passwordEncoder.encode(TEST_FACULTY_PASSWORD)).thenReturn("$2a$10$hashedFacultyPass");
 
         AdminUserInitializer initializer = new AdminUserInitializer(
                 userRepository,
@@ -214,10 +223,11 @@ class AdminUserInitializerTest {
                 passwordEncoder,
                 true,
                 "admin",
-                "CampusAdmin@123",
+                TEST_ADMIN_PASSWORD,
                 "admin@smartcampus.com",
                 "Campus",
-                "Admin"
+                "Admin",
+                TEST_FACULTY_PASSWORD
         );
 
         initializer.run();
@@ -252,7 +262,7 @@ class AdminUserInitializerTest {
         when(roleRepository.findByName("FACULTY")).thenReturn(Optional.empty());
         when(roleRepository.save(any(Role.class))).thenReturn(facultyRole);
         when(userRepository.existsByUsername("faculty")).thenReturn(true);
-        when(passwordEncoder.encode("CampusAdmin@123")).thenReturn("$2a$10$hashedPassword");
+        when(passwordEncoder.encode(TEST_ADMIN_PASSWORD)).thenReturn("$2a$10$hashedPassword");
 
         AdminUserInitializer initializer = new AdminUserInitializer(
                 userRepository,
@@ -260,15 +270,72 @@ class AdminUserInitializerTest {
                 passwordEncoder,
                 true,
                 "admin",
-                "CampusAdmin@123",
+                TEST_ADMIN_PASSWORD,
                 "admin@smartcampus.com",
                 "Campus",
-                "Admin"
+                "Admin",
+                TEST_FACULTY_PASSWORD
         );
 
         initializer.run();
 
         verify(roleRepository, times(1)).save(any(Role.class));
         verify(userRepository, times(1)).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should skip faculty creation when faculty password is blank")
+    void shouldSkipFacultySeeding_WhenFacultyPasswordIsBlank() {
+        when(userRepository.existsByUsername("admin")).thenReturn(false);
+        when(userRepository.existsByEmail("admin@smartcampus.com")).thenReturn(false);
+        when(roleRepository.findByName("ADMIN")).thenReturn(Optional.of(adminRole));
+        when(passwordEncoder.encode(TEST_ADMIN_PASSWORD)).thenReturn("$2a$10$hashedPassword");
+
+        AdminUserInitializer initializer = new AdminUserInitializer(
+                userRepository,
+                roleRepository,
+                passwordEncoder,
+                true,
+                "admin",
+                TEST_ADMIN_PASSWORD,
+                "admin@smartcampus.com",
+                "Campus",
+                "Admin",
+                "   "
+        );
+
+        initializer.run();
+
+        verify(userRepository, times(1)).save(any(User.class));
+        verify(roleRepository, never()).findByName("FACULTY");
+    }
+
+    @Test
+    @DisplayName("Should still seed faculty user when admin user already exists")
+    void shouldSeedFaculty_WhenAdminAlreadyExists() {
+        when(userRepository.existsByUsername("admin")).thenReturn(true);
+        when(roleRepository.findByName("FACULTY")).thenReturn(Optional.of(facultyRole));
+        when(userRepository.existsByUsername("faculty")).thenReturn(false);
+        when(passwordEncoder.encode(TEST_FACULTY_PASSWORD)).thenReturn("$2a$10$hashedFacultyPass");
+
+        AdminUserInitializer initializer = new AdminUserInitializer(
+                userRepository,
+                roleRepository,
+                passwordEncoder,
+                true,
+                "admin",
+                TEST_ADMIN_PASSWORD,
+                "admin@smartcampus.com",
+                "Campus",
+                "Admin",
+                TEST_FACULTY_PASSWORD
+        );
+
+        initializer.run();
+
+        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository, times(1)).save(userCaptor.capture());
+        assertEquals("faculty", userCaptor.getValue().getUsername());
+        assertEquals("$2a$10$hashedFacultyPass", userCaptor.getValue().getPasswordHash());
     }
 }

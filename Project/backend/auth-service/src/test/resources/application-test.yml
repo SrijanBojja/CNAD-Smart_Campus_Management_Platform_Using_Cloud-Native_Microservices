@@ -21,7 +21,7 @@ spring:
     enabled: false
 
 jwt:
-  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+  secret: dummy-test-only-jwt-secret-key-for-auth-service-unit-tests-256-bits
   expiration-ms: 3600000
 
 cors:

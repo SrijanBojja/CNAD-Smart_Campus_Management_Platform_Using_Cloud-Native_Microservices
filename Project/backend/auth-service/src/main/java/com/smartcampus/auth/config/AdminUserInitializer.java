@@ -31,6 +31,7 @@ public class AdminUserInitializer implements CommandLineRunner {
     private final String adminEmail;
     private final String firstName;
     private final String lastName;
+    private final String facultyPassword;
 
     public AdminUserInitializer(
             UserRepository userRepository,
@@ -41,7 +42,8 @@ public class AdminUserInitializer implements CommandLineRunner {
             @Value("${app.init.admin.password:}") String adminPassword,
             @Value("${app.init.admin.email:admin@smartcampus.com}") String adminEmail,
             @Value("${app.init.admin.first-name:Campus}") String firstName,
-            @Value("${app.init.admin.last-name:Admin}") String lastName) {
+            @Value("${app.init.admin.last-name:Admin}") String lastName,
+            @Value("${app.init.faculty.password:}") String facultyPassword) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
@@ -51,6 +53,7 @@ public class AdminUserInitializer implements CommandLineRunner {
         this.adminEmail = adminEmail;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.facultyPassword = facultyPassword;
     }
 
     @Override
@@ -61,6 +64,11 @@ public class AdminUserInitializer implements CommandLineRunner {
             return;
         }
 
+        seedAdminIfNeeded();
+        seedFacultyIfNeeded();
+    }
+
+    private void seedAdminIfNeeded() {
         if (adminPassword == null || adminPassword.trim().isEmpty()) {
             log.info("INITIAL_ADMIN_PASSWORD is not set or empty. Skipping initial admin user creation.");
             return;
@@ -96,6 +104,13 @@ public class AdminUserInitializer implements CommandLineRunner {
 
         userRepository.save(adminUser);
         log.info("Successfully initialized admin user '{}' ({}) with role ADMIN.", trimmedUsername, trimmedEmail);
+    }
+
+    private void seedFacultyIfNeeded() {
+        if (facultyPassword == null || facultyPassword.trim().isEmpty()) {
+            log.info("INITIAL_FACULTY_PASSWORD is not set or empty. Skipping initial faculty user creation.");
+            return;
+        }
 
         // Also seed an initial FACULTY account if none exists, ensuring attendance/academic faculty assignments work
         Role facultyRole = roleRepository.findByName("FACULTY")
@@ -108,7 +123,7 @@ public class AdminUserInitializer implements CommandLineRunner {
             User facultyUser = new User();
             facultyUser.setUsername("faculty");
             facultyUser.setEmail("faculty@smartcampus.com");
-            facultyUser.setPasswordHash(passwordEncoder.encode("CampusFaculty@123"));
+            facultyUser.setPasswordHash(passwordEncoder.encode(facultyPassword.trim()));
             facultyUser.setFirstName("Robert");
             facultyUser.setLastName("Smith");
             facultyUser.setIsActive(true);
